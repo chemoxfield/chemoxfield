@@ -1,10 +1,674 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Raitwhole</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chemoxfield — Where every field of knowledge bonds into one</title>
+<meta name="description" content="Chemoxfield is a knowledge-and-entertainment platform bonding physics, chemistry, biology, math, literature and culture into one field.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+  /* ============ TOKENS ============ */
+  :root{
+    --paper: #F7F5EF;
+    --paper-card: #FFFFFF;
+    --ink: #1B2430;
+    --ink-soft: #57626F;
+    --grid-line: #DEDACE;
+    --hairline: #CFC9B8;
+
+    --physics: #6C5CE7;
+    --chemistry: #16A394;
+    --biology: #5B8C3E;
+    --math: #C97A0A;
+    --literature: #B0435B;
+    --general: #4A5568;
+
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-body: 'Source Serif 4', serif;
+    --font-mono: 'JetBrains Mono', monospace;
+
+    --radius: 14px;
+    --ease: cubic-bezier(.22,1,.36,1);
+    --dur: 700ms;
+    --max: 1180px;
+  }
+
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+
+  body{
+    margin:0;
+    background:
+      linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0/40px 40px,
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0/40px 40px,
+      var(--paper);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 17px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,h2,h3, .mono, nav, .badge, .chip, button, .field-node text{
+    font-family: var(--font-display);
+  }
+
+  a{ color: inherit; }
+
+  :focus-visible{
+    outline: 2.5px solid var(--ink);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  img, svg{ display:block; max-width:100%; }
+
+  .wrap{
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 0 clamp(20px, 5vw, 56px);
+  }
+
+  .eyebrow{
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:22px; height:1px;
+    background: var(--ink-soft);
+  }
+
+  /* ============ NAV ============ */
+  header.site-nav{
+    position: sticky; top:0; z-index: 50;
+    backdrop-filter: blur(10px);
+    background: rgba(247,245,239,.86);
+    border-bottom: 1px solid var(--hairline);
+  }
+  .nav-inner{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 16px clamp(20px,5vw,56px);
+    max-width: var(--max); margin:0 auto;
+  }
+  .wordmark{
+    font-weight:700; font-size: 1.15rem; letter-spacing: -.01em;
+    text-decoration:none; display:flex; align-items:baseline; gap:1px;
+  }
+  .wordmark .bond{
+    color: var(--chemistry);
+    padding: 0 2px;
+    font-weight: 500;
+  }
+  nav.links{ display:flex; gap: 28px; font-size: .92rem; }
+  nav.links a{ text-decoration:none; color: var(--ink-soft); transition: color .2s; }
+  nav.links a:hover{ color: var(--ink); }
+  .btn{
+    font-family: var(--font-display);
+    font-size: .88rem; font-weight: 600;
+    background: var(--ink); color: var(--paper);
+    border: none; padding: 10px 18px; border-radius: 999px;
+    cursor:pointer; text-decoration:none; display:inline-block;
+    transition: transform .25s var(--ease), background .25s;
+  }
+  .btn:hover{ transform: translateY(-2px); background:#000; }
+  .btn.ghost{
+    background:transparent; color:var(--ink); border:1.4px solid var(--ink);
+  }
+  .btn.ghost:hover{ background: var(--ink); color: var(--paper); }
+
+  @media (max-width:720px){ nav.links{ display:none; } }
+
+  /* ============ HERO ============ */
+  .hero{
+    padding: clamp(48px,8vw,96px) 0 clamp(20px,6vw,60px);
+    position:relative;
+  }
+  .hero-grid{
+    display:grid;
+    grid-template-columns: 1.05fr .95fr;
+    gap: clamp(24px,5vw,60px);
+    align-items:center;
+  }
+  @media (max-width: 900px){ .hero-grid{ grid-template-columns:1fr; } }
+
+  .hero h1{
+    font-size: clamp(2.3rem, 5.4vw, 3.5rem);
+    line-height: 1.06;
+    letter-spacing: -.02em;
+    font-weight: 700;
+    margin: 18px 0 20px;
+  }
+  .hero h1 em{
+    font-style: normal;
+    background: linear-gradient(120deg, var(--chemistry), var(--physics));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p.lede{
+    font-size: 1.12rem; color: var(--ink-soft); max-width: 46ch;
+    margin-bottom: 30px;
+  }
+  .hero .cta-row{ display:flex; gap:14px; flex-wrap:wrap; }
+
+  .diagram-wrap{ position:relative; }
+  .diagram-caption{
+    text-align:center; font-family: var(--font-mono); font-size:12px;
+    color: var(--ink-soft); margin-top: 6px; letter-spacing:.06em;
+  }
+
+  #bond-diagram{ width:100%; height:auto; overflow:visible; }
+  .bond-line{
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+    fill:none;
+    opacity:.55;
+  }
+  .bond-line-inner{
+    stroke: var(--ink);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    fill:none;
+    opacity:.4;
+  }
+  .bond-node circle{
+    fill: var(--node-color, var(--ink));
+    stroke: var(--paper);
+    stroke-width: 3;
+    transition: r .3s var(--ease), filter .3s var(--ease);
+  }
+  .bond-node .stub{
+    stroke: var(--node-color, var(--ink));
+    stroke-width: 1.4;
+    opacity:.55;
+  }
+  .bond-node text{
+    font-size: 14.5px;
+    font-weight: 600;
+    fill: var(--ink);
+    transition: fill .25s var(--ease);
+  }
+  .field-node.active .bond-node circle{
+    r:12; filter: drop-shadow(0 0 8px var(--node-color));
+  }
+  .field-node.active text{ fill: var(--node-color); }
+  .watermark-x{
+    font-family: var(--font-display);
+    font-weight:700;
+    fill: var(--ink);
+    opacity:.055;
+  }
+
+  /* draw-in animation, applied via JS class after load */
+  .bond-line, .bond-line-inner{
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  #bond-diagram.animate .bond-line{
+    animation: draw var(--dur) var(--ease) forwards;
+  }
+  #bond-diagram.animate .bond-line-inner{
+    animation: draw var(--dur) var(--ease) forwards;
+    animation-delay: .55s;
+  }
+  #bond-diagram.animate .bond-node{
+    opacity:0; transform-origin: center;
+    animation: pop .5s var(--ease) forwards;
+  }
+  #bond-diagram.animate .bond-node .label-group{
+    opacity:0;
+    animation: rise .5s var(--ease) forwards;
+  }
+  @keyframes draw{ to{ stroke-dashoffset:0; } }
+  @keyframes pop{
+    from{ opacity:0; transform: scale(.4); }
+    to{ opacity:1; transform: scale(1); }
+  }
+  @keyframes rise{
+    from{ opacity:0; transform: translateY(6px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+
+  /* ============ REVEAL ON SCROLL ============ */
+  .reveal{ opacity:0; transform: translateY(18px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+  .reveal.in-view{ opacity:1; transform:none; }
+
+  /* ============ SECTION SHELL ============ */
+  section{ padding: clamp(56px,8vw,110px) 0; }
+  .section-head{ max-width: 640px; margin-bottom: 44px; }
+  .section-head h2{
+    font-size: clamp(1.7rem,3.4vw,2.3rem);
+    letter-spacing:-.01em; margin: 14px 0 12px; font-weight:600;
+  }
+  .section-head p{ color: var(--ink-soft); font-size:1.02rem; }
+
+  .prose{ max-width: 68ch; font-size: 1.08rem; color: var(--ink); }
+  .prose + .prose{ margin-top: 16px; }
+
+  /* ============ FIELD CARDS ============ */
+  .field-grid{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  @media (max-width:860px){ .field-grid{ grid-template-columns: repeat(2,1fr); } }
+  @media (max-width:560px){ .field-grid{ grid-template-columns: 1fr; } }
+
+  .field-card{
+    background: var(--paper-card);
+    border: 1px solid var(--hairline);
+    border-left: 4px solid var(--accent, var(--ink));
+    border-radius: var(--radius);
+    padding: 24px 22px;
+    cursor: default;
+    transition: transform .3s var(--ease), box-shadow .3s var(--ease);
+  }
+  .field-card:hover, .field-card:focus-within{
+    transform: translateY(-4px);
+    box-shadow: 0 14px 30px -18px rgba(27,36,48,.35);
+  }
+  .field-card .icon{
+    width:34px; height:34px; color: var(--accent, var(--ink));
+    margin-bottom: 14px;
+  }
+  .field-card h3{
+    font-size: 1.05rem; margin: 0 0 8px; font-weight:600;
+  }
+  .field-card p{ color: var(--ink-soft); font-size: .95rem; margin:0; }
+
+  /* ============ BEYOND / FEATURE LIST ============ */
+  .feature-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px,1fr));
+    gap: 20px;
+  }
+  .feature-card{
+    background: transparent;
+    border-top: 1px solid var(--hairline);
+    padding-top: 20px;
+  }
+  .feature-card .icon{ width:28px; height:28px; color: var(--ink); margin-bottom:12px; }
+  .feature-card h3{ font-size: 1rem; margin:0 0 6px; font-weight:600; }
+  .feature-card p{ color: var(--ink-soft); font-size:.94rem; margin:0; }
+
+  .photo-mosaic{
+    display:grid; grid-template-columns: repeat(3,1fr); gap:5px;
+    margin-top:14px; border-radius: 8px; overflow:hidden;
+  }
+  .photo-mosaic div{ aspect-ratio: 1; }
+  .photo-mosaic div:nth-child(1){ background: linear-gradient(135deg,#6C5CE7,#B0435B); }
+  .photo-mosaic div:nth-child(2){ background: linear-gradient(135deg,#16A394,#4A5568); }
+  .photo-mosaic div:nth-child(3){ background: linear-gradient(135deg,#C97A0A,#16A394); }
+  .photo-mosaic div:nth-child(4){ background: linear-gradient(135deg,#5B8C3E,#6C5CE7); }
+  .photo-mosaic div:nth-child(5){ background: linear-gradient(135deg,#B0435B,#C97A0A); }
+  .photo-mosaic div:nth-child(6){ background: linear-gradient(135deg,#4A5568,#5B8C3E); }
+
+  /* ============ PHILOSOPHY ============ */
+  .philosophy{
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 22px;
+  }
+  .philosophy .wrap{ padding-top: clamp(50px,7vw,80px); padding-bottom: clamp(50px,7vw,80px); }
+  .philosophy .eyebrow{ color: #A9B2BC; }
+  .philosophy .eyebrow::before{ background:#A9B2BC; }
+  .philosophy blockquote{
+    font-family: var(--font-body);
+    font-style: italic;
+    font-size: clamp(1.3rem,2.6vw,1.8rem);
+    line-height:1.5;
+    max-width: 24ch;
+    margin: 22px 0 26px;
+    font-weight: 500;
+  }
+  .philosophy p{ color:#C7CDD3; max-width: 62ch; font-size:1.02rem; }
+  .name-breakdown{
+    display:flex; flex-wrap:wrap; gap:14px; margin-top:34px;
+  }
+  .name-breakdown .chip{
+    font-family: var(--font-mono);
+    font-size: .82rem;
+    border: 1px solid #3A4451;
+    padding: 8px 14px;
+    border-radius: 999px;
+    color: #E7E9EB;
+  }
+  .name-breakdown .chip b{ color: var(--chemistry); }
+
+  /* ============ AUDIENCE ============ */
+  .chip-row{ display:flex; flex-wrap:wrap; gap:10px; }
+  .chip-row .chip{
+    font-family: var(--font-mono);
+    font-size: .85rem;
+    background: var(--paper-card);
+    border: 1px solid var(--hairline);
+    padding: 9px 16px;
+    border-radius: 999px;
+  }
+
+  /* ============ FOOTER ============ */
+  footer{
+    border-top: 1px solid var(--hairline);
+    padding: 40px 0 50px;
+  }
+  .footer-row{
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;
+  }
+  footer .tagline{ font-family: var(--font-display); font-weight:600; font-size:1.05rem; }
+  footer .meta{ color: var(--ink-soft); font-size:.85rem; font-family: var(--font-mono); }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .reveal{ opacity:1; transform:none; transition:none; }
+    #bond-diagram.animate .bond-line,
+    #bond-diagram.animate .bond-line-inner,
+    #bond-diagram.animate .bond-node,
+    #bond-diagram.animate .bond-node .label-group{
+      animation: none !important;
+      stroke-dashoffset: 0 !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+    .btn:hover, .field-card:hover{ transform:none; }
+  }
+</style>
 </head>
 <body>
-  <h1>Welcome to Raitwhole</h1>
-  <p>This is my website.</p>
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <a href="#top" class="wordmark">chemo<span class="bond">×</span>field</a>
+    <nav class="links">
+      <a href="#fields">Fields</a>
+      <a href="#beyond">Community</a>
+      <a href="#philosophy">Philosophy</a>
+      <a href="#audience">Who it's for</a>
+    </nav>
+    <a href="#join" class="btn">Join early</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">A platform of bonded knowledge</p>
+        <h1>Where every field <em>bonds</em> into one.</h1>
+        <p class="lede">Chemoxfield brings physics, chemistry, biology, math, literature and culture onto a single feed — because curiosity was never meant to stay in one subject.</p>
+        <div class="cta-row">
+          <a href="#join" class="btn">Join early</a>
+          <a href="#fields" class="btn ghost">Explore the fields</a>
+        </div>
+      </div>
+
+      <div class="diagram-wrap">
+        <svg id="bond-diagram" viewBox="0 0 600 600" role="img" aria-label="Diagram of six fields — physics, chemistry, biology, math, literature and general knowledge — arranged as a bonded ring, echoing a chemical structure.">
+          <text class="watermark-x" x="300" y="345" text-anchor="middle" font-size="230">×</text>
+
+          <!-- ring bonds -->
+          <line class="bond-line" pathLength="1" x1="300" y1="100" x2="473" y2="200"/>
+          <line class="bond-line" pathLength="1" x1="473" y1="200" x2="473" y2="400"/>
+          <line class="bond-line" pathLength="1" x1="473" y1="400" x2="300" y2="500"/>
+          <line class="bond-line" pathLength="1" x1="300" y1="500" x2="127" y2="400"/>
+          <line class="bond-line" pathLength="1" x1="127" y1="400" x2="127" y2="200"/>
+          <line class="bond-line" pathLength="1" x1="127" y1="200" x2="300" y2="100"/>
+
+          <!-- alternating double-bond strokes, Kekulé style -->
+          <line class="bond-line-inner" pathLength="1" x1="327.7" y1="156" x2="410.7" y2="204"/>
+          <line class="bond-line-inner" pathLength="1" x1="410.7" y1="396" x2="327.7" y2="444"/>
+          <line class="bond-line-inner" pathLength="1" x1="161.6" y1="348" x2="161.6" y2="252"/>
+
+          <!-- nodes -->
+          <g class="field-node bond-node" id="node-physics" style="--node-color:var(--physics)">
+            <circle cx="300" cy="100" r="9"/>
+            <line class="stub" x1="300" y1="100" x2="300" y2="70"/>
+            <g class="label-group"><text x="300" y="52" text-anchor="middle">Physics</text></g>
+          </g>
+
+          <g class="field-node bond-node" id="node-chemistry" style="--node-color:var(--chemistry)">
+            <circle cx="473" cy="200" r="9"/>
+            <line class="stub" x1="473" y1="200" x2="522" y2="176"/>
+            <g class="label-group"><text x="528" y="180">Chemistry</text></g>
+          </g>
+
+          <g class="field-node bond-node" id="node-biology" style="--node-color:var(--biology)">
+            <circle cx="473" cy="400" r="9"/>
+            <line class="stub" x1="473" y1="400" x2="522" y2="424"/>
+            <g class="label-group"><text x="528" y="428">Biology</text></g>
+          </g>
+
+          <g class="field-node bond-node" id="node-math" style="--node-color:var(--math)">
+            <circle cx="300" cy="500" r="9"/>
+            <line class="stub" x1="300" y1="500" x2="300" y2="530"/>
+            <g class="label-group"><text x="300" y="551" text-anchor="middle">Math</text></g>
+          </g>
+
+          <g class="field-node bond-node" id="node-literature" style="--node-color:var(--literature)">
+            <circle cx="127" cy="400" r="9"/>
+            <line class="stub" x1="127" y1="400" x2="78" y2="424"/>
+            <g class="label-group"><text x="72" y="428" text-anchor="end">Literature</text></g>
+          </g>
+
+          <g class="field-node bond-node" id="node-general" style="--node-color:var(--general)">
+            <circle cx="127" cy="200" r="9"/>
+            <line class="stub" x1="127" y1="200" x2="78" y2="176"/>
+            <g class="label-group"><text x="72" y="180" text-anchor="end">General</text></g>
+          </g>
+        </svg>
+        <p class="diagram-caption">six fields, one ring — bonded, not boxed</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ INTRO ============ -->
+  <section>
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">What Chemoxfield is</p>
+        <h2>Knowledge and entertainment, on the same feed.</h2>
+      </div>
+      <div class="prose reveal">
+        <p>Chemoxfield is a knowledge-and-entertainment platform for curious minds who don't want their interests boxed into one subject. It's a place where a physics explainer, a biology fact, a math puzzle, a literature discussion and a photo from someone's evening walk can all sit on the same feed — because that's how real curiosity actually works.</p>
+        <p>The name carries the idea. <strong>Chemo</strong> stands for the chemistry of the universe and the social chemistry between people and communities. <strong>×</strong> is the bond — the same connector that links elements in a molecule or fields in physics. Chemoxfield is that bond, holding science, culture and human connection in one space.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CORE FIELDS ============ -->
+  <section id="fields">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Core fields covered</p>
+        <h2>Six disciplines, bonded in one ring.</h2>
+        <p>Each field below maps to a node in the diagram above — a distinct discipline, connected to the rest.</p>
+      </div>
+
+      <div class="field-grid">
+        <article class="field-card reveal" data-field="physics" style="--accent:var(--physics)" tabindex="0">
+          <svg class="icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="16" cy="16" r="2.2" fill="currentColor" stroke="none"/><ellipse cx="16" cy="16" rx="13" ry="5.5"/><ellipse cx="16" cy="16" rx="13" ry="5.5" transform="rotate(60 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="5.5" transform="rotate(120 16 16)"/></svg>
+          <h3>Physics</h3>
+          <p>From classical mechanics to the strange elegance of quantum fields, black holes and the forces that shape the universe.</p>
+        </article>
+
+        <article class="field-card reveal" data-field="chemistry" style="--accent:var(--chemistry)" tabindex="0">
+          <svg class="icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4h6"/><path d="M14 4v8l-7 13a2 2 0 0 0 1.8 3h14.4a2 2 0 0 0 1.8-3l-7-13V4"/><path d="M10.5 19h11"/></svg>
+          <h3>Chemistry</h3>
+          <p>Reactions, molecules, materials, and the chemistry of everyday life, explained in ways that actually make sense.</p>
+        </article>
+
+        <article class="field-card reveal" data-field="biology" style="--accent:var(--biology)" tabindex="0">
+          <svg class="icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M11 3c0 6 10 6 10 12s-10 6-10 12"/><path d="M21 3c0 6-10 6-10 12s10 6 10 12"/><path d="M12 8h8M11.3 16h9.4M12 24h8"/></svg>
+          <h3>Biology</h3>
+          <p>Life sciences, evolution, ecosystems, the human body, and the microscopic worlds we rarely get to see.</p>
+        </article>
+
+        <article class="field-card reveal" data-field="math" style="--accent:var(--math)" tabindex="0">
+          <svg class="icon" viewBox="0 0 32 32"><text x="16" y="23" text-anchor="middle" font-size="23" font-family="'Space Grotesk',sans-serif" fill="currentColor">Σ</text></svg>
+          <h3>Mathematics</h3>
+          <p>The language underneath everything else — elegant proofs, sharp logic, and practical problem-solving.</p>
+        </article>
+
+        <article class="field-card reveal" data-field="literature" style="--accent:var(--literature)" tabindex="0">
+          <svg class="icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8c4-2 8-2 12 1v15c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v15c4-3 8-3 12-1z"/></svg>
+          <h3>Literature</h3>
+          <p>Stories, poetry, criticism, and the human tradition of making meaning through words.</p>
+        </article>
+
+        <article class="field-card reveal" data-field="general" style="--accent:var(--general)" tabindex="0">
+          <svg class="icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="16" cy="16" r="12"/><path d="M4 16h24M16 4c4 4 4 20 0 24M16 4c-4 4-4 20 0 24"/></svg>
+          <h3>General Knowledge</h3>
+          <p>History, geography, technology, and the everyday trivia that makes people sharper thinkers.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BEYOND SCIENCE ============ -->
+  <section id="beyond">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Beyond the sciences</p>
+        <h2>How people connect matters just as much.</h2>
+        <p>Knowledge alone isn't the full picture — Chemoxfield is built around the human side too.</p>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-card reveal">
+          <svg class="icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="16" r="9"/><circle cx="20" cy="16" r="9"/></svg>
+          <h3>Social bonding</h3>
+          <p>Spaces for discussion and genuine exchange between people from different backgrounds and independent cultures.</p>
+        </div>
+
+        <div class="feature-card reveal">
+          <svg class="icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="10" r="4"/><path d="M4 26c0-5 4-8 8-8s8 3 8 8"/><circle cx="23" cy="12" r="3.2"/><path d="M18 26c.5-4 3-6.5 6-6.5s5.2 2 5.6 5.5"/></svg>
+          <h3>Society &amp; culture</h3>
+          <p>How different communities form, evolve and interact — the same bonding principle found in chemistry, applied to people.</p>
+        </div>
+
+        <div class="feature-card reveal">
+          <svg class="icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 5l5 5-15 15H7v-5z"/><path d="M4 27h24"/></svg>
+          <h3>Blogging</h3>
+          <p>A space for essays and long-form thought — write about what you know, what you're learning, or what you've lived.</p>
+        </div>
+
+        <div class="feature-card reveal">
+          <svg class="icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h5l2-3h10l2 3h5v15H4z"/><circle cx="16" cy="17.5" r="5"/></svg>
+          <h3>Photo features</h3>
+          <p>Visual storytelling — an experiment, a natural phenomenon, a cultural moment, or everyday life worth sharing.</p>
+          <div class="photo-mosaic"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+        </div>
+
+        <div class="feature-card reveal">
+          <svg class="icon" viewBox="0 0 32 32" fill="currentColor" stroke="none"><path d="M16 3c1 6 3 8 9 9-6 1-8 3-9 9-1-6-3-8-9-9 6-1 8-3 9-9z"/></svg>
+          <h3>Entertainment</h3>
+          <p>Learning doesn't have to feel like a classroom — genuine depth, made fun to scroll, discuss and share.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PHILOSOPHY ============ -->
+  <section id="philosophy">
+    <div class="philosophy reveal">
+      <div class="wrap">
+        <p class="eyebrow">The philosophy behind the name</p>
+        <blockquote>Every field talks to another. That conversation is the product.</blockquote>
+        <p>In chemistry, bonds form when different elements come together and create something more stable — and often more interesting — than what existed before. In physics, quantum fields underlie everything, invisible but foundational, connecting particles across space. Chemoxfield borrows both ideas: it treats knowledge itself as a field, and treats every discipline, culture and person's contribution as an element capable of bonding with another.</p>
+        <div class="name-breakdown">
+          <span class="chip"><b>chemo</b> — the chemistry of the universe, and between people</span>
+          <span class="chip"><b>×</b> — the bond sign, connecting fields</span>
+          <span class="chip"><b>field</b> — a domain of knowledge, or a quantum field</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ AUDIENCE ============ -->
+  <section id="audience">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Who it's for</p>
+        <h2>Built for people who won't pick just one interest.</h2>
+      </div>
+      <div class="chip-row reveal">
+        <span class="chip">chemistry explainer on Monday, poem on Tuesday</span>
+        <span class="chip">finds physics beautiful, also loves photography</span>
+        <span class="chip">communities sharing culture alongside curiosity</span>
+        <span class="chip">writers</span>
+        <span class="chip">thinkers</span>
+        <span class="chip">scientists-in-progress</span>
+        <span class="chip">hobbyists</span>
+        <span class="chip">anyone who believes knowledge is better shared than siloed</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer id="join">
+  <div class="wrap footer-row">
+    <div>
+      <div class="tagline">chemo<span style="color:var(--chemistry)">×</span>field — every field, one bond.</div>
+      <div class="meta">This isn't a platform built around one subject — it's built around the bond between subjects.</div>
+    </div>
+    <a href="#top" class="btn ghost">Back to top ↑</a>
+  </div>
+</footer>
+
+<script>
+  // Reveal-on-scroll
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var revealEls = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window && !reduceMotion){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          entry.target.classList.add('in-view');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: .12, rootMargin: '0px 0px -60px 0px' });
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add('in-view'); });
+  }
+
+  // Hero bond-diagram draw-in, once on load
+  var diagram = document.getElementById('bond-diagram');
+  if(diagram){
+    if(reduceMotion){
+      diagram.classList.remove('animate');
+    } else {
+      requestAnimationFrame(function(){
+        setTimeout(function(){ diagram.classList.add('animate'); }, 150);
+      });
+    }
+  }
+
+  // Hover-link: field card <-> diagram node
+  document.querySelectorAll('.field-card[data-field]').forEach(function(card){
+    var field = card.getAttribute('data-field');
+    var node = document.getElementById('node-' + field);
+    if(!node) return;
+    var on = function(){ node.classList.add('active'); };
+    var off = function(){ node.classList.remove('active'); };
+    card.addEventListener('mouseenter', on);
+    card.addEventListener('mouseleave', off);
+    card.addEventListener('focus', on);
+    card.addEventListener('blur', off);
+  });
+</script>
+
 </body>
 </html>
